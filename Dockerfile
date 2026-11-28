@@ -1,10 +1,12 @@
-FROM ubuntu:18.04 as builder
+FROM alpine:latest AS builder
 
-RUN apt-get update && apt-get install -y build-essential
+RUN apk add --no-cache build-base
 COPY ./src /src
 RUN cd /src && make clean all
 
-FROM ubuntu:18.04
+FROM alpine:latest
+RUN apk add --no-cache tini
 COPY --from=builder /src/tracker /tracker
 
-ENTRYPOINT /tracker
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["/tracker"]
